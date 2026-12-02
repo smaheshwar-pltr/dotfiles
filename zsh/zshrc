@@ -206,10 +206,6 @@ if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 fi
 
-# Optional machine-specific settings (not tracked).
-[[ ! -f ~/.zshrc.local ]] || source ~/.zshrc.local
-
-
 export EDITOR="nvim"
 export VISUAL="nvim"
 
@@ -225,7 +221,19 @@ if [[ -o interactive ]]; then
   zle -N edit-command-line
   bindkey '^E' edit-command-line
 
-  [[ ! -f ~/.fzf.zsh ]] || source ~/.fzf.zsh
+  # Use one fzf integration: installer config, Git checkout, or distro package.
+  if [[ -r ~/.fzf.zsh ]]; then
+    source ~/.fzf.zsh
+  else
+    for _fzf_shell_dir in "$HOME/.fzf/shell" /usr/share/doc/fzf/examples /usr/share/fzf; do
+      if [[ -r "$_fzf_shell_dir/completion.zsh" && -r "$_fzf_shell_dir/key-bindings.zsh" ]]; then
+        source "$_fzf_shell_dir/completion.zsh"
+        source "$_fzf_shell_dir/key-bindings.zsh"
+        break
+      fi
+    done
+    unset _fzf_shell_dir
+  fi
 
   zmodload zsh/complist
   # Oh My Zsh already ran compinit; only configure the completion menu here.
@@ -241,3 +249,6 @@ if [[ -o interactive ]]; then
   bindkey -M menuselect '/' history-incremental-search-forward
   bindkey -M menuselect '?' history-incremental-search-backward
 fi
+
+# Load personal settings last so they can override the shared defaults.
+[[ ! -f ~/.zshrc.local ]] || source ~/.zshrc.local

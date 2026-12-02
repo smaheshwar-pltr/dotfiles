@@ -1,0 +1,34 @@
+# macOS entry point. Linux uses common.toml; Windows uses alacritty.toml.
+[general]
+import = ["common.toml"]
+
+[window]
+option_as_alt = "Both"
+
+[keyboard]
+bindings = [
+  # Cmd+N cycles tmux windows, so use Cmd+Shift+N for a terminal window.
+  { key = "N", mods = "Command|Shift", action = "CreateNewWindow" },
+  { key = "T", mods = "Command", action = "CreateNewTab" },
+
+  # Send the same Alt sequences used on Linux and Windows.
+  { key = "A", mods = "Command", chars = "\u001ba" },
+  { key = "H", mods = "Command", chars = "\u001bh" },
+  { key = "J", mods = "Command", chars = "\u001bj" },
+  { key = "K", mods = "Command", chars = "\u001bk" },
+  { key = "L", mods = "Command", chars = "\u001bl" },
+  { key = "H", mods = "Command|Shift", chars = "\u001bH" },
+  { key = "J", mods = "Command|Shift", chars = "\u001bJ" },
+  { key = "K", mods = "Command|Shift", chars = "\u001bK" },
+  { key = "L", mods = "Command|Shift", chars = "\u001bL" },
+  { key = "1", mods = "Command", chars = "\u001b1" },
+  { key = "2", mods = "Command", chars = "\u001b2" },
+  { key = "3", mods = "Command", chars = "\u001b3" },
+  { key = "4", mods = "Command", chars = "\u001b4" },
+  { key = "5", mods = "Command", chars = "\u001b5" },
+  { key = "N", mods = "Command", chars = "\u001bn" },
+  { key = "P", mods = "Command", chars = "\u001bp" },
+  { key = "ArrowLeft", mods = "Command", chars = "\u0001" },
+  { key = "ArrowRight", mods = "Command", chars = "\u0005" },
+  { key = "Backspace", mods = "Command", chars = "\u0015" },
+]
