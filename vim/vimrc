@@ -23,6 +23,18 @@ set ttimeoutlen=50
 "" Syntax
 syntax on
 
+" High-contrast interface colors for dark terminals.
+highlight ErrorMsg cterm=bold ctermfg=16 ctermbg=217 gui=bold guifg=#1e1e2e guibg=#f38ba8
+highlight WarningMsg cterm=bold ctermfg=222 ctermbg=236 gui=bold guifg=#f9e2af guibg=#313244
+highlight Pmenu cterm=NONE ctermfg=231 ctermbg=236 gui=NONE guifg=#cdd6f4 guibg=#313244
+highlight PmenuSel cterm=bold ctermfg=16 ctermbg=153 gui=bold guifg=#1e1e2e guibg=#89b4fa
+highlight PmenuMatch cterm=bold ctermfg=231 ctermbg=236 gui=bold guifg=#cdd6f4 guibg=#313244
+highlight PmenuMatchSel cterm=bold ctermfg=16 ctermbg=153 gui=bold guifg=#1e1e2e guibg=#89b4fa
+highlight PmenuSbar cterm=NONE ctermbg=239 gui=NONE guibg=#585b70
+highlight PmenuThumb cterm=NONE ctermbg=153 gui=NONE guibg=#89b4fa
+highlight Search cterm=NONE ctermfg=16 ctermbg=222 gui=NONE guifg=#1e1e2e guibg=#f9e2af
+highlight IncSearch cterm=bold ctermfg=16 ctermbg=151 gui=bold guifg=#1e1e2e guibg=#a6e3a1
+
 "" Hybrid line numbering
 set relativenumber
 set number
