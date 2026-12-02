@@ -1,0 +1,84 @@
+"" Autocomplete
+inoremap <Tab> <C-n>
+set completeopt=menuone
+set pumheight=8
+
+"" Tabs and indenting
+set tabstop=2
+set shiftwidth=2
+set softtabstop=2
+set expandtab
+set autoindent
+
+filetype plugin indent on
+
+"" General
+set hidden
+set undofile
+set mouse=a
+set clipboard=unnamedplus
+set ttimeout
+set ttimeoutlen=50
+
+"" Syntax
+syntax on
+
+"" Hybrid line numbering
+set relativenumber
+set number
+
+"" Matching brackets
+set matchpairs+=<:>
+
+"" Search
+set incsearch
+set hlsearch
+set ignorecase
+set smartcase
+
+" Clear search highlighting on Escape
+nnoremap <silent> <Esc> :nohlsearch<CR>
+
+"" File navigation
+set path+=**
+set wildmenu
+
+"" File explorer
+let g:netrw_banner = 0
+let g:netrw_liststyle = 3
+let g:netrw_winsize = 25
+
+"" Leader key
+let mapleader = " "
+nnoremap <silent> <leader>e :Lexplore<CR>
+
+"" Window management
+set splitright
+set splitbelow
+
+"" Window navigation
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+"" Window resizing
+nnoremap <silent> <C-Left>  :vertical resize -2<CR>
+nnoremap <silent> <C-Right> :vertical resize +2<CR>
+nnoremap <silent> <C-Up>    :resize +2<CR>
+nnoremap <silent> <C-Down>  :resize -2<CR>
+
+"" Window splitting
+nnoremap <C-w><Bar> <C-w>v
+nnoremap <C-w>\ <C-w>v
+nnoremap <C-w>- <C-w>s
+
+"" Clear search highlighting on reload
+nohlsearch
+
+" C++ completion: use prefix matches and a curated dictionary.
+augroup cpp_completion
+  autocmd!
+  autocmd FileType cpp setlocal complete+=k
+  autocmd FileType cpp execute 'setlocal dictionary+=' .. fnameescape(expand('~/dotfiles/vim/cpp-words'))
+augroup END
