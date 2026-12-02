@@ -1,15 +1,16 @@
 # Dotfiles
 
-Alacritty, tmux, and Zsh configuration for macOS, Ubuntu, and Ubuntu in WSL:
+Alacritty, tmux, Zsh, and Neovim configuration for macOS, Ubuntu, and Ubuntu in WSL:
 
 - Catppuccin Mocha terminal colours and JetBrainsMono Nerd Font.
-- Tokyo Night Storm tmux status bar with a transparent background.
+- Tokyo Night Storm tmux status bar at the bottom, with a transparent background.
 - Powerlevel10k prompt, syntax highlighting, autosuggestions, and fzf shortcuts.
 - Alt-based tmux controls, also available with Command on macOS.
+- Catppuccin Neovim with C/C++ and Rust support and matching window controls.
 
-The existing `nvim/` and `vim/` configurations are separate; these steps do not
-install them. Zsh also retains personal C++ and KLEE helpers that need their own
-tools and directories.
+Follow the separate [Neovim setup guide](nvim/README.md) for the editor and its
+newer tool requirements. Zsh also retains personal C++ and KLEE helpers that
+need their own tools and directories.
 
 ## Prerequisites
 
@@ -76,7 +77,8 @@ Run `zsh` to try the shell. To make it your login shell, run
 shell must be listed in `/etc/shells`.
 
 The shell reads `~/.zprofile` when present. Keep personal PATH settings and
-machine-specific additions in `~/.zshrc.local`, which Zsh loads last. fzf uses `~/.fzf.zsh` when present, otherwise the scripts
+machine-specific additions in `~/.zshrc.local`, which Zsh loads last. fzf uses
+`~/.fzf.zsh` when present, otherwise the scripts
 from `~/.fzf/shell` or the distro package. For Homebrew fzf without `~/.fzf.zsh`,
 add this to `~/.zshrc.local`:
 
@@ -165,7 +167,6 @@ To undo the setup, remove only the links created above and restore your backups.
 For Windows Alacritty, restore the saved configuration files. Existing tmux
 sessions retain loaded settings; use a new server to verify a clean configuration.
 
-The existing editor setup can be installed separately: link `nvim/` to
-`~/.config/nvim` or `vim/vimrc` to `~/.vimrc`. Vim's C++ completion expects
-`vim/cpp-words` under `~/dotfiles`; adjust that setting if the checkout lives
-elsewhere. Neovim snippets need a compatible snippet loader.
+For the separate Vim configuration, link `vim/vimrc` to `~/.vimrc`. Its C++
+completion expects `vim/cpp-words` under `~/dotfiles`; adjust that setting if
+the checkout lives elsewhere.

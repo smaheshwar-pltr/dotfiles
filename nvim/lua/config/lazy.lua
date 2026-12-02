@@ -1,53 +1,47 @@
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
-  local lazyrepo = "https://github.com/folke/lazy.nvim.git"
-  local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
-  if vim.v.shell_error ~= 0 then
-    vim.api.nvim_echo({
-      { "Failed to clone lazy.nvim:\n", "ErrorMsg" },
-      { out, "WarningMsg" },
-      { "\nPress any key to exit..." },
-    }, true, {})
-    vim.fn.getchar()
-    os.exit(1)
+local lock = vim.json.decode(table.concat(vim.fn.readfile(vim.fn.stdpath("config") .. "/lazy-lock.json"), "\n"))
+
+local function bootstrap(name, repository, branch)
+  local directory = vim.fn.stdpath("data") .. "/lazy/" .. name
+  if not vim.uv.fs_stat(directory) then
+    local commands = {
+      { "git", "clone", "--filter=blob:none", "--branch=" .. branch, repository, directory },
+      { "git", "-C", directory, "checkout", lock[name].commit },
+    }
+    for _, command in ipairs(commands) do
+      local output = vim.fn.system(command)
+      if vim.v.shell_error ~= 0 then
+        error("Failed to bootstrap " .. name .. ":\n" .. output)
+      end
+    end
   end
+  return directory
 end
-vim.opt.rtp:prepend(lazypath)
+
+vim.opt.rtp:prepend(bootstrap("lazy.nvim", "https://github.com/folke/lazy.nvim.git", "stable"))
+-- Load LazyVim's specs before lazy installs plugins, so it keeps every lockfile pin.
+bootstrap("LazyVim", "https://github.com/LazyVim/LazyVim.git", "main")
 
 require("lazy").setup({
   spec = {
-    -- add LazyVim and import its plugins
     { "LazyVim/LazyVim", import = "lazyvim.plugins" },
-
-    -- ✅ extras go HERE
     { import = "lazyvim.plugins.extras.lang.clangd" },
     { import = "lazyvim.plugins.extras.lang.cmake" },
-
-    -- import/override with your plugins
+    { import = "lazyvim.plugins.extras.lang.rust" },
     { import = "plugins" },
   },
   defaults = {
-    -- By default, only LazyVim plugins will be lazy-loaded. Your custom plugins will load during startup.
-    -- If you know what you're doing, you can set this to `true` to have all your custom plugins lazy-loaded by default.
     lazy = false,
-    -- It's recommended to leave version=false for now, since a lot the plugin that support versioning,
-    -- have outdated releases, which may break your Neovim install.
-    version = false, -- always use the latest git commit
-    -- version = "*", -- try installing the latest stable version for plugins that support semver
+    version = false, -- Plugin releases are often stale; use current commits.
   },
   install = { colorscheme = { "tokyonight", "habamax" } },
   checker = {
-    enabled = true, -- check for plugin updates periodically
-    notify = false, -- notify on update
-  }, -- automatically check for plugin updates
+    enabled = true,
+    notify = false,
+  },
   performance = {
     rtp = {
-      -- disable some rtp plugins
       disabled_plugins = {
         "gzip",
-        -- "matchit",
-        -- "matchparen",
-        -- "netrwPlugin",
         "tarPlugin",
         "tohtml",
         "tutor",

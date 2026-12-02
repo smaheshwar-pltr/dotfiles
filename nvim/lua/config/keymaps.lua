@@ -1,21 +1,45 @@
--- Keymaps are automatically loaded on the VeryLazy event
--- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
--- Add any additional keymaps here
-
--- vim.keymap.set("n", "<C-d>", "<C-d>zz", { desc = "Center cursor after moving down half-page" })
--- vim.keymap.set("n", "<C-u>", "<C-u>zz", { desc = "Center cursor after moving up half-page" })
-
-vim.keymap.set("x", "y", "y`>")
-
 vim.keymap.set("n", "<leader>r", vim.lsp.buf.rename, { desc = "Rename" })
 
--- Check if Neovim is running
-if vim.fn.has("nvim") == 1 then
-  -- Auto command for terminal open to map <Esc> to exit terminal mode
-  vim.api.nvim_create_autocmd("TermOpen", {
-    pattern = "*",
-    callback = function()
-      vim.api.nvim_buf_set_keymap(0, "t", "<Esc>", "<C-\\><C-n>", { noremap = true, silent = true })
-    end,
-  })
+-- Match the tmux split bindings.
+vim.keymap.set("n", "<C-w>\\", "<cmd>vsplit<cr>", { desc = "Vertical split" })
+vim.keymap.set("n", "<C-w>-", "<cmd>split<cr>", { desc = "Horizontal split" })
+
+local function smart_resize(dir, amount)
+  if dir == "h" or dir == "l" then
+    local cur = vim.fn.winnr()
+    vim.cmd("wincmd l")
+    local is_rightmost = vim.fn.winnr() == cur
+    if not is_rightmost then
+      vim.cmd("wincmd p")
+    end
+
+    -- Rightmost pane: h grows and l shrinks; other panes are reversed.
+    local grow = (is_rightmost and dir == "h") or (not is_rightmost and dir == "l")
+    vim.cmd("vertical resize " .. (grow and "+" or "-") .. amount)
+  else
+    local cur = vim.fn.winnr()
+    vim.cmd("wincmd j")
+    local is_bottommost = vim.fn.winnr() == cur
+    if not is_bottommost then
+      vim.cmd("wincmd p")
+    end
+
+    -- Bottom pane: k grows and j shrinks; other panes are reversed.
+    local grow = (is_bottommost and dir == "k") or (not is_bottommost and dir == "j")
+    vim.cmd("resize " .. (grow and "+" or "-") .. amount)
+  end
 end
+
+-- Alacritty maps Ctrl+Shift+hjkl to ESC _ R {H,J,K,L}.
+vim.keymap.set("n", "\x1b_RH", function()
+  smart_resize("h", 5)
+end, { desc = "Resize left" })
+vim.keymap.set("n", "\x1b_RL", function()
+  smart_resize("l", 5)
+end, { desc = "Resize right" })
+vim.keymap.set("n", "\x1b_RJ", function()
+  smart_resize("j", 2)
+end, { desc = "Resize down" })
+vim.keymap.set("n", "\x1b_RK", function()
+  smart_resize("k", 2)
+end, { desc = "Resize up" })

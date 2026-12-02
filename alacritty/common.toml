@@ -1,5 +1,5 @@
 [terminal]
-osc52 = "OnlyCopy"
+osc52 = "CopyPaste"
 
 # Catppuccin Mocha
 [colors.primary]
@@ -68,6 +68,13 @@ bindings = [
   { key = "V", mods = "Control|Shift", action = "Paste" },
   { key = "Insert", mods = "Control", action = "Copy" },
   { key = "Insert", mods = "Shift", action = "Paste" },
+
+  # Neovim consumes these sequences for Ctrl+Shift+hjkl resizing.
+  { key = "H", mods = "Control|Shift", chars = "\u001b_RH" },
+  { key = "J", mods = "Control|Shift", chars = "\u001b_RJ" },
+  { key = "K", mods = "Control|Shift", chars = "\u001b_RK" },
+  { key = "L", mods = "Control|Shift", chars = "\u001b_RL" },
+  { key = "Enter", mods = "Shift", chars = "\u001b[13;2u" },
 ]
 
 [env]
