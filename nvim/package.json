@@ -7,14 +7,14 @@
           "cpp",
           "c++"
         ],
-        "path": "snippets/cp-cpp-bruh.json"
+        "path": "snippets/cp-cpp.json"
       },
       {
         "language": [
           "cpp",
           "c++"
         ],
-        "path": "snippets/cp-global-bruh.json"
+        "path": "snippets/cp-global.json"
       }
     ]
   }

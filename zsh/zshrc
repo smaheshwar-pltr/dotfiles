@@ -1,9 +1,57 @@
-source ~/.zprofile
+[[ ! -f ~/.zprofile ]] || source ~/.zprofile
+
+alias klee="$HOME/klee/build/bin/klee"
+alias klee-stats="$HOME/klee/build/bin/klee-stats"
+alias klee-replay="$HOME/klee/build/bin/klee-replay"
+
+compc() {
+  if [ $# -lt 2 ]
+  then
+    echo "Usage: $funcstack[1] <source-file> <executable-name>"
+    return
+  fi
+
+  ulimit -s unlimited;
+  g++ $1 -DLOCAL -Wall -Wextra -pedantic -std=c++20 -O2 -Wshadow -Wformat=2 -Wfloat-equal -Wconversion -Wshift-overflow -Wcast-qual -Wcast-align -D_GLIBCXX_DEBUG -D_GLIBCXX_DEBUG_PEDANTIC -fsanitize=address -fsanitize=undefined -fno-sanitize-recover=all -fstack-protector -D_FORTIFY_SOURCE=2 -Wno-sign-conversion -I ~/ -o $2
+}
+
+compf() {
+  if [ $# -lt 2 ]
+  then
+    echo "Usage: $funcstack[1] <source-file> <executable-name>"
+    return
+  fi
+
+  echo "Compiling witohut sanitizers!"
+
+  ulimit -s unlimited;
+  g++-15 $1 -std=c++23 -O2 -Wall -Wextra -Wshadow -DLOCAL -I ~/ -o $2
+}
+
+cpexpand() {
+  if [ $# -lt 1 ]
+  then
+    echo "Usage: $funcstack[1] <source-file>"
+    return
+  fi
+
+  python3 ~/fps/ac-library/expander.py --lib="$HOME/fps/ac-library" $1 && cp combined.cpp $1
+}
+
+kcomp() {
+  if [ $# -lt 1 ]
+  then
+    echo "Usage: $funcstack[1] <source-file>"
+    return
+  fi
+
+  clang -I ~/klee/include -emit-llvm -c -g -O0 -Xclang -disable-O0-optnone $1
+}
 
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+if [[ -t 0 && -t 1 && -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
@@ -89,13 +137,12 @@ ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets pattern cursor root line)
 ZSH_HIGHLIGHT_PATTERNS=('rm -rf *' 'fg=white,bold,bg=red')
 
 plugins=(
-    adb
     command-not-found
     extract
     deno
     docker
     git
-    github
+    gh
     gitignore
     history-substring-search
     node
@@ -112,7 +159,13 @@ plugins=(
     ohmyzsh-full-autoupdate
 )
 
-source $ZSH/oh-my-zsh.sh
+# Powerlevel10k needs a real terminal. Keep non-terminal interactive shells
+# usable without starting its prompt worker or printing its startup errors.
+if [[ -o interactive && -o monitor ]]; then
+  source "$ZSH/oh-my-zsh.sh"
+elif [[ -o interactive ]]; then
+  PROMPT='%F{cyan}%n@%m%f:%F{blue}%~%f%# '
+fi
 
 # User configuration
 
@@ -141,48 +194,50 @@ source $ZSH/oh-my-zsh.sh
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+if [[ -o interactive && -o monitor && -f ~/.p10k.zsh ]]; then
+  source ~/.p10k.zsh
+fi
 
 # Install Ruby Gems to ~/gems
 export GEM_HOME="$HOME/gems"
 export PATH="$HOME/gems/bin:$PATH"
-export PATH=$PATH:/home/sreesh/.local/bin
 
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+fi
 
-bindkey -v                 # vi insert/normal modes in the command line
-export KEYTIMEOUT=1
-# Edit current command line in $EDITOR (Ctrl+E)
-autoload -Uz edit-command-line
-zle -N edit-command-line
+# Optional machine-specific settings (not tracked).
+[[ ! -f ~/.zshrc.local ]] || source ~/.zshrc.local
+
 
 export EDITOR="nvim"
 export VISUAL="nvim"
 
-bindkey '^E' edit-command-line        # makes Esc switch modes quickly (default feels laggy)
 export PATH="$HOME/bin:$PATH"
 export PATH="/usr/local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+if [[ -o interactive ]]; then
+  bindkey -v                 # vi insert/normal modes in the command line
+  export KEYTIMEOUT=1
+  # Edit current command line in $EDITOR (Ctrl+E)
+  autoload -Uz edit-command-line
+  zle -N edit-command-line
+  bindkey '^E' edit-command-line
 
-# --- Vim keys in completion menu ---
-autoload -Uz compinit
-compinit
+  [[ ! -f ~/.fzf.zsh ]] || source ~/.fzf.zsh
 
-zmodload zsh/complist
+  zmodload zsh/complist
+  # Oh My Zsh already ran compinit; only configure the completion menu here.
+  zstyle ':completion:*' menu select
+  setopt MENU_COMPLETE AUTO_LIST
 
-# Show a selectable menu when there are multiple matches
-zstyle ':completion:*' menu select
-setopt MENU_COMPLETE AUTO_LIST
-
-# Make the selection menu use vi-ish keys
-bindkey -M menuselect 'h' backward-char
-bindkey -M menuselect 'j' down-line-or-history
-bindkey -M menuselect 'k' up-line-or-history
-bindkey -M menuselect 'l' forward-char
-
-# Extras that feel nice
-bindkey -M menuselect '^J' accept-line       # Ctrl-j accept
-bindkey -M menuselect '^M' accept-line       # Enter accept
-bindkey -M menuselect '/' history-incremental-search-forward
-bindkey -M menuselect '?' history-incremental-search-backward
+  bindkey -M menuselect 'h' backward-char
+  bindkey -M menuselect 'j' down-line-or-history
+  bindkey -M menuselect 'k' up-line-or-history
+  bindkey -M menuselect 'l' forward-char
+  bindkey -M menuselect '^J' accept-line
+  bindkey -M menuselect '^M' accept-line
+  bindkey -M menuselect '/' history-incremental-search-forward
+  bindkey -M menuselect '?' history-incremental-search-backward
+fi
