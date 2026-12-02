@@ -1,3 +1,14 @@
+include
+define
+ifdef
+ifndef
+endif
+elif
+pragma
+undef
+error
+warning
+char
 class
 return
 assert
@@ -12,6 +23,7 @@ while
 break
 switch
 case
+true
 try
 catch
 throw
@@ -59,6 +71,7 @@ resize
 unique
 reverse
 transform
+false
 filter
 iota
 accumulate
@@ -68,6 +81,8 @@ max_element
 min_element
 gcd
 lcm
+int
+__int128
 int64_t
 uint64_t
 template
@@ -104,6 +119,7 @@ any_of
 none_of
 count
 count_if
+first
 find_if
 binary_search
 nth_element
@@ -166,6 +182,7 @@ default
 delete
 derived_from
 distance
+double
 drop
 drop_while
 dynamic_cast
@@ -192,6 +209,7 @@ find_last
 find_last_if
 find_last_if_not
 fixed
+float
 floating_point
 floor
 flush
@@ -253,6 +271,7 @@ log2
 logic_error
 logical_and
 logical_or
+main
 make_heap
 make_optional
 make_pair
@@ -316,9 +335,12 @@ runtime_error
 same_as
 sample
 search
+second
 setprecision
+short
 shared_ptr
 shuffle
+signed
 signed_integral
 single
 size_t
@@ -340,6 +362,7 @@ substr
 sync_with_stdio
 take
 take_while
+this
 thread_local
 tie
 trunc
@@ -355,6 +378,7 @@ unordered_multimap
 unordered_multiset
 unreachable
 unsigned_integral
+value
 value_or
 values
 variant
@@ -365,3 +389,10 @@ weak_ptr
 ws
 zip
 zip_transform
+chrono
+steady_clock
+high_resolution_clock
+duration
+time_point
+milliseconds
+seconds

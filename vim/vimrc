@@ -76,9 +76,25 @@ nnoremap <C-w>- <C-w>s
 "" Clear search highlighting on reload
 nohlsearch
 
-" C++ completion: use prefix matches and a curated dictionary.
+" Add the ranked C++ words to normal completion without showing a file path.
+function! CppCompletion(findstart, base) abort
+  if a:findstart
+    return match(strpart(getline('.'), 0, col('.') - 1), '\k*$')
+  endif
+
+  let l:path = expand('~/dotfiles/vim/cpp-words')
+  if !filereadable(l:path)
+    return []
+  endif
+  let l:base = a:base
+  if &ignorecase && (!&smartcase || l:base !~# '[A-Z]')
+    let l:base = tolower(l:base)
+    return filter(readfile(l:path), 'stridx(tolower(v:val), l:base) == 0')
+  endif
+  return filter(readfile(l:path), 'stridx(v:val, l:base) == 0')
+endfunction
+
 augroup cpp_completion
   autocmd!
-  autocmd FileType cpp setlocal complete+=k
-  autocmd FileType cpp execute 'setlocal dictionary+=' .. fnameescape(expand('~/dotfiles/vim/cpp-words'))
+  autocmd FileType cpp setlocal complete+=FCppCompletion
 augroup END
