@@ -1,5 +1,6 @@
 "" Autocomplete
 inoremap <Tab> <C-n>
+inoremap <S-Tab> <C-p>
 set completeopt=menuone
 set pumheight=8
 
